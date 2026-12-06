@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Browser — three design studies</title>
+  <meta name="description" content="Three 3D design studies for the Agentic Browser site: the same facts told as a glass orrery, a live blueprint and a glass prism. Each has the same working demo of a task running from sentence to checked answer.">
+  <meta name="author" content="Abhinav Velaga">
+  <meta name="theme-color" content="#0B0D12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Martian+Mono:wdth,wght@75..112.5,400..600&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0D12'/%3E%3Cpath d='M4 11l12 5M4 16h12M4 21l12-5' stroke='%23E9ECF0' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16 16h12' stroke='%237C8CFF' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --ink: #0B0D12; --panel: #13161D; --line: rgba(233, 236, 240, .1); --text: #E9ECF0; --mute: #8C96A3;
+      --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "Martian Mono", ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--ink); color: var(--text); -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font: 400 17px/1.6 var(--body); }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid #7C8CFF; outline-offset: 4px; border-radius: 14px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
+    header { display: flex; align-items: center; gap: 10px; padding: 28px 0 0; font-weight: 650; letter-spacing: -.01em; }
+    header svg { width: 26px; height: 26px; }
+    header path { fill: none; stroke-width: 2.6; stroke-linecap: round; }
+    .eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 72px 0 14px; }
+    h1 { font-weight: 650; font-size: clamp(2.2rem, 5vw, 3.9rem); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 18px; max-width: 15em; font-variation-settings: "wdth" 88; text-wrap: balance; }
+    .lede { color: #C7CED6; max-width: 40em; margin: 0 0 48px; font-size: clamp(17px, 1.4vw, 19px); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 28px); }
+    .card { display: grid; align-content: start; text-decoration: none; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); overflow: hidden; transition: transform .35s cubic-bezier(.2, .7, .2, 1), border-color .35s; }
+    .card:hover { transform: translateY(-4px); border-color: rgba(233, 236, 240, .24); }
+    .shot { aspect-ratio: 16 / 10; overflow: hidden; background: #0A0C10; border-bottom: 1px solid var(--line); }
+    .shot img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+    .card:hover .shot img { transform: scale(1.03); }
+    .meta { padding: 20px 22px 22px; display: grid; gap: 8px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h2 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -.02em; }
+    .pal { display: flex; gap: 4px; }
+    .pal i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18); }
+    .meta p { margin: 0; color: #C7CED6; font-size: 15.5px; }
+    .tech { font: 500 11px/1.5 var(--mono); letter-spacing: .04em; color: var(--mute); }
+    .open { font-weight: 650; font-size: 15px; margin-top: 4px; }
+    .open span { display: inline-block; transition: transform .3s; }
+    .card:hover .open span { transform: translateX(4px); }
+    footer { margin: 64px 0 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; display: grid; gap: 6px; }
+    footer p { margin: 0; max-width: 60em; }
+    @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .eyebrow { margin-top: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .card, .shot img, .open span { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 10l13 6M3 16h13M3 22l13-6" stroke="#E9ECF0"/><path d="M16 16h13" stroke="#7C8CFF"/></svg>
+      Agentic Browser
+    </header>
+
+    <main>
+      <p class="eyebrow">Design studies · three sites, one product</p>
+      <h1>Three ways to show a sentence becoming a checked answer.</h1>
+      <p class="lede">Agentic Browser is a Chromium browser for Windows with an AI agent built in. You type what you want done; it plans, drives the pages itself, checks its answer against every requirement you gave and reports back. These are three takes on its site. They share the same facts and the same working demo, and each tells it in a different 3D world. Pick one and scroll.</p>
+
+      <div class="grid">
+        <a class="card" href="orbit/">
+          <div class="shot"><img src="thumbs/orbit.jpg" alt="The Orbit design: a glass orrery of two rings around a crystal star, inside a galaxy of tiny web pages" width="720" height="450"></div>
+          <div class="meta">
+            <div class="row"><h2>Orbit</h2><span class="pal" aria-hidden="true"><i style="background:#05060F"></i><i style="background:#C9B8FF"></i><i style="background:#3FD8F6"></i></span></div>
+            <p>The app icon as a glass orrery inside a galaxy of 1,400 tiny web pages. The agent is a satellite that leaves its orbit to visit them.</p>
+            <span class="tech">three.js · dispersive glass · bloom · page atlas</span>
+            <span class="open">Open Orbit <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="card" href="cyanotype/">
+          <div class="shot"><img src="thumbs/cyanotype.jpg" alt="The Cyanotype design: the browser drawn as a blueprint with yellow callouts and a title block" width="720" height="450"></div>
+          <div class="meta">
+            <div class="row"><h2>Cyanotype</h2><span class="pal" aria-hidden="true"><i style="background:#0B2D5B"></i><i style="background:#EEF4FB"></i><i style="background:#FFD049"></i></span></div>
+            <p>The browser drawn as a live engineering blueprint, one numbered sheet per section, with inked lines that wobble like hand animation and callouts pinned to its parts.</p>
+            <span class="tech">custom ink and hatching shader · 7 fps line boil</span>
+            <span class="open">Open Cyanotype <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+        <a class="card" href="prism/">
+          <div class="shot"><img src="thumbs/prism.jpg" alt="The Prism design: coloured rays passing through a row of printed glass plates into one blue beam" width="720" height="450"></div>
+          <div class="meta">
+            <div class="row"><h2>Prism</h2><span class="pal" aria-hidden="true"><i style="background:#EEF1F6"></i><i style="background:#15181E"></i><i style="background:#2B3BFF"></i></span></div>
+            <p>Your sentence sends seven coloured rays through eleven printed glass plates, one per accuracy layer. They leave as one blue beam that lights the answer.</p>
+            <span class="tech">screen-space refraction · dispersion · floor caustics</span>
+            <span class="open">Open Prism <span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </div>
+    </main>
+
+    <footer>
+      <p>The demo on every page is a scripted replay that runs in your browser: nothing calls a model and no sign-in is needed. Motion follows your system setting, and each page has a Motion switch.</p>
+      <p>Agentic Browser design studies · made by Abhinav Velaga</p>
+    </footer>
+  </div>
+</body>
+</html>

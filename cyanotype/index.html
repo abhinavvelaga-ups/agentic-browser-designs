@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Browser — drawing set: say what you want done, it does the browsing</title>
+  <meta name="description" content="Agentic Browser is a Chromium browser with an AI agent built in. Type a task in plain English: it plans, drives the pages itself, checks its answer against every requirement and reports back.">
+  <meta name="author" content="Abhinav Velaga">
+  <meta name="theme-color" content="#0B2D5B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@500..900&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..600&family=Martian+Mono:wdth,wght@87.5,400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/demo.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230B2D5B'/%3E%3Cg fill='none' stroke='%23EEF4FB' stroke-width='3.5'%3E%3Cellipse cx='32' cy='32' rx='23' ry='10.5' transform='rotate(28 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='23' ry='10.5' transform='rotate(-28 32 32)'/%3E%3C/g%3E%3Cpath d='M32 21l2.6 8.4L43 32l-8.4 2.6L32 43l-2.6-8.4L21 32l8.4-2.6z' fill='%23FFD049'/%3E%3C/svg%3E">
+  <script type="importmap">
+{
+  "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" },
+  "integrity": { "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28" }
+}
+  </script>
+  <script>
+    (function () {
+      var pref = null; try { pref = localStorage.getItem("ab-motion"); } catch (e) {}
+      var sys = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.AB_REDUCE = pref === "off" ? true : pref === "on" ? false : sys;
+      var c = document.documentElement.classList; c.add("js"); if (window.AB_REDUCE) c.add("reduce");
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" integrity="sha384-tKsJDT6PlUI0pSBt9/sBKJluKgA19/a6mBrDsZaXotLB4ZYfMGM6xt6/WgGpYhTm" crossorigin="anonymous" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/demo.js" defer></script>
+  <script src="js/sheet.js" defer></script>
+  <script type="module" src="js/world.js"></script>
+</head>
+<body>
+  <a class="skip" href="#install">Skip to download</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="callouts" aria-hidden="true"><svg class="leaders"></svg><div class="co-wrap"></div></div>
+  <div class="sheet" aria-hidden="true"><div class="zones top"></div><div class="zones bottom"></div><div class="zones left"></div><div class="zones right"></div></div>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Agentic Browser, back to top">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="32" cy="32" rx="25" ry="11" transform="rotate(28 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="11" transform="rotate(-28 32 32)"/><circle cx="32" cy="32" r="29" stroke-dasharray="3 4" stroke-width="1.2"/></g><path d="M32 20.5l2.8 8.7 8.7 2.8-8.7 2.8L32 43.5l-2.8-8.7L20.5 32l8.7-2.8z" fill="#FFD049"/></svg>
+      <span>Agentic Browser</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#how" data-nav="1">How it works</a>
+      <a href="#run" data-nav="2">Watch it run</a>
+      <a href="#layers" data-nav="5">Under the hood</a>
+      <a href="#proof" data-nav="9">Results</a>
+      <a href="#install" data-nav="11">Install</a>
+    </nav>
+    <button type="button" id="motion" class="motion" aria-pressed="true" title="Turn the 3D motion on or off"><i></i><span class="motion-label">Motion on</span></button>
+    <a class="btn btn-sm" href="https://github.com/abhinavvelaga-ups/agentic-browser/releases/latest">Download</a>
+  </header>
+
+  <aside class="tb" aria-hidden="true">
+    <div class="tb-row tb-title"><span>Title</span><b data-tb="title">General arrangement</b></div>
+    <div class="tb-grid">
+      <div class="w2"><span>View</span><b data-tb="view">Isometric</b></div>
+      <div><span>Sheet</span><b><i data-tb="n">01</i> of <i data-tb="of">12</i></b></div>
+      <div><span>Rev</span><b>0.5.37</b></div>
+      <div><span>Drawn</span><b>A. Velaga</b></div>
+      <div><span>Checked</span><b class="ok">Verifier ✓</b></div>
+    </div>
+  </aside>
+
+  <main id="top">
+    <!-- 01 · general arrangement -->
+    <section class="sc hero" data-scene="0" data-sheet="General arrangement" data-view="Isometric" aria-labelledby="h-hero">
+      <div class="wrap">
+        <p class="label rv"><i>v0.5.37</i> A Chromium browser with an AI agent built in · Windows</p>
+        <h1 id="h-hero" class="d1 rv">Say what you want done. <em>It does the browsing.</em></h1>
+        <p class="lede rv">Type a task in plain English. The agent plans it, drives the pages itself — clicking, typing, scrolling, opening tabs, reading — checks its answer against every requirement you gave, and then reports back.</p>
+        <div class="cta rv">
+          <a class="btn" href="https://github.com/abhinavvelaga-ups/agentic-browser/releases/latest">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+            Download for Windows</a>
+          <a class="btn ghost" href="#run" data-start-task="mug">Watch it run</a>
+        </div>
+        <dl class="spec rv">
+          <div><dt>Install</dt><dd>For your user only. No admin rights; done in seconds.</dd></div>
+          <div><dt>Updates</dt><dd>From GitHub releases, in one click.</dd></div>
+          <div><dt>Model</dt><dd>Claude, OpenAI, Azure or local — your key.</dd></div>
+        </dl>
+      </div>
+      <p class="scrollcue" aria-hidden="true"><span></span>Scroll · 12 sheets</p>
+    </section>
+
+    <!-- 02 · how a task runs -->
+    <section class="sc how" id="how" data-scene="1" data-sheet="How a task runs" data-view="Exploded isometric" aria-labelledby="h-how">
+      <div class="wrap">
+        <p class="label rv"><i>02</i> How a task runs</p>
+        <h2 id="h-how" class="d2 rv">Plan. Drive. Verify. <em>Report.</em></h2>
+        <p class="lede rv">The same four movements on every task. The balloons on the drawing point to the part that does each one.</p>
+        <ol class="notes blk rv">
+          <li><h3>Plan</h3><p>Your sentence becomes a checklist, one item per requirement, and it keeps notes as evidence. Both are re-sent every step, so a long task never loses what it found.</p></li>
+          <li><h3>Drive</h3><p>Real mouse and keyboard input through the Chrome DevTools Protocol: a key press per character, clicks, drag-and-drop, date pickers, uploads, new tabs. A glowing border marks the page it is driving, and its own cursor shows every click.</p></li>
+          <li><h3>Verify</h3><p>When it thinks it's done, a separate reviewer checks each requirement against what it did and saw. Anything missing goes back to the agent — up to twice on Verified, three times on Max. You only see the checked answer.</p></li>
+          <li><h3>Report</h3><p>One answer with its files and its cost, plus Copy, Continue, Save as workflow and Run again. Then it closes the tabs it opened and brings you back to the tab you started in.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 03 · live run -->
+    <section class="sc run" id="run" data-scene="2" data-sheet="Live run" data-view="Plan" aria-labelledby="h-run">
+      <div class="wrap wide">
+        <div class="run-head">
+          <div>
+            <p class="label rv"><i>03</i> Try it</p>
+            <h2 id="h-run" class="d2 rv">Watch one task, <em>sentence to answer.</em></h2>
+          </div>
+          <p class="rv side">Pick a task on the start page. While it runs, try <b>Steer</b>, <b>+ Steps</b>, <b>Pause</b>, <b>Take over</b> and <b>Stop</b>, and open the agent panel to read the whole conversation. Switch effort to <b>Fast</b> to skip the review, or <b>Max</b> for extended thinking.</p>
+        </div>
+        <div data-run></div>
+        <dl class="effort rv">
+          <div><dt>Fast</dt><dd>Quickest. No double-check. Uses your Fast model if you set one, and half the step budget.</dd></div>
+          <div><dt>Verified <small>default</small></dt><dd>The answer is checked against every requirement before you see it.</dd></div>
+          <div><dt>Max</dt><dd>Your Max model if set, extended thinking, 2.5× the step budget, verified.</dd></div>
+          <div><dt>Goal</dt><dd>No step limit. Always verifies, never gives up early, retries temporary API and network errors. Can be switched on mid-run.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 04 · compact layout -->
+    <section class="sc compact" id="compact" data-scene="3" data-sheet="Compact layout" data-view="Detail B · scale 2:1" aria-labelledby="h-compact">
+      <div class="wrap right">
+        <p class="label rv"><i>04</i> The Compact layout</p>
+        <h2 id="h-compact" class="d2 rv">The page <em>comes first.</em></h2>
+        <p class="lede rv">The web page gets the whole window. The agent takes only the room it needs, at the bottom centre.</p>
+        <dl class="parts blk rv">
+          <div><dt>Command bar</dt><dd><kbd>Ctrl</kbd>+<kbd>K</kbd> or the toolbar's <b>Agent</b> button. <code>/</code> lists your workflows; the effort and files chips sit right there. On a new tab, the start page's own box is used.</dd></div>
+          <div><dt>Live status</dt><dd>One slim line: what it's doing, the step, time and cost, and a progress line — with Steer, + Steps, Pause, Take over and Stop. Fold it into a small pill to see the whole page.</dd></div>
+          <div><dt>When it needs you</dt><dd>The question and a reply box appear in the same line, so you answer without leaving the page.</dd></div>
+          <div><dt>Answer card</dt><dd>The answer, its files, Verified, Copy, Continue, Save as workflow, Run again and a follow-up box. <kbd>Esc</kbd> folds it.</dd></div>
+          <div><dt>Agent panel</dt><dd>The whole conversation with every step, plus History, Workflows, Files and Settings, in a drawer on the right (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>).</dd></div>
+          <div><dt>Messages</dt><dd>“Answer copied”, “Remembered: …” and downloads appear just above the console, or on their own for a few seconds.</dd></div>
+        </dl>
+        <p class="note rv">Prefer a side panel? The layout button docks the agent beside the page — drag its edge to resize, double-click to reset.</p>
+      </div>
+    </section>
+
+    <!-- 05 · while it works -->
+    <section class="sc along" id="along" data-scene="4" data-sheet="While it works" data-view="Assembly · 3 agents" aria-labelledby="h-along">
+      <div class="wrap">
+        <p class="label rv"><i>05</i> While it works</p>
+        <h2 id="h-along" class="d2 rv">Talk to it mid-task, <em>like any chat.</em></h2>
+        <div class="cells blk rv">
+          <article><h3>Steer</h3><p>Tell it something at any time. Your message shows <i>Sent</i>, then <i>✓ Seen</i> once the agent has read it, and it answers in its own words — “Got it — …”. It reads you right after its current action; a wait it's in ends at once.</p></article>
+          <article><h3>Pause, Take over, Stop</h3><p><b>Take over</b> pauses the agent so you can use the page yourself. <b>Stop</b> leaves everything exactly as it was.</p></article>
+          <article><h3>+ Steps</h3><p>+25, +100, +500, +1,000, +5,000, any amount, or no limit. While it makes progress it also extends its own budget, up to 5,000 steps. The button glows near the limit.</p></article>
+          <article><h3>Continue — nothing lost</h3><p>Out of steps, stopped or hit an error? <b>Continue</b> picks up in the same conversation with the whole brief, plan, notes and step count. On very long runs the oldest steps are condensed; your task and messages stay in full.</p></article>
+          <article><h3>Queue</h3><p>Type the next task and press <b>Queue</b> (<kbd>Alt</kbd>+<kbd>Enter</kbd>). Queued tasks start one after another, each in a fresh conversation.</p></article>
+          <article><h3>Follow-ups</h3><p>It remembers your last few tasks in the session — each task in full, its answer and its notes — so “now open the second one” just works. <b>New</b> starts fresh.</p></article>
+          <article class="wide"><h3>Many agents at once</h3><p>Run as many independent tasks as you like. <b>+ New agent</b>, <b>Parallel</b>, the <b>+</b> on the live status, or a task from a new tab: each agent gets its own isolated tabs and transcript, and background agents never take your active tab. Switch between them from the agent bar.</p></article>
+          <article class="wide"><h3>Sounds</h3><p>A rising chord when a task finishes, a double ping when it needs you, a soft falling tone on an error. Preview or turn them off in Settings.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · parts list -->
+    <section class="sc layers" id="layers" data-scene="5" data-sheet="Eleven layers" data-view="Side elevation, exploded" aria-labelledby="h-layers">
+      <div class="wrap wide">
+        <div class="layers-head">
+          <p class="label rv"><i>06</i> Under the hood</p>
+          <h2 id="h-layers" class="d2 rv">Eleven layers between a sentence <em>and a right answer.</em></h2>
+        </div>
+        <div class="bom blk rv">
+          <p class="bom-h"><span>Parts list</span><span>11 items</span></p>
+          <ol class="bom-list">
+            <li><h3>Perception</h3><p>Indexes every visible interactive element, including shadow DOM and same-origin iframes, skips what's hidden behind modals, and also reads about one screen below the fold — so a form's submit button doesn't cost a scroll. Finds hover-only clickables, calendar days and draggables, and marks elements under sticky banners as covered.</p></li>
+            <li><h3>Action</h3><p>Trusted input that React and Vue fields accept. It checks focus is in the field and replaces text with field-scoped selection — never Ctrl+A. Suggestion lists are waited for and picked on purpose; spreadsheets and canvas editors get typing at the focus and a real clipboard paste of whole rows.</p></li>
+            <li><h3>Slow websites</h3><p>Its page helpers run in an isolated world, so they work the moment a page is usable. <span class="stat"><b>37 s → 0.5 s</b> per step on an ad-heavy news site</span> Slow is not broken: reloading a page that's still loading waits for it instead (up to 15 s).</p></li>
+            <li><h3>Planning &amp; memory</h3><p>A plan checklist and evidence notes re-sent every step, the last few page states kept, your long-term memory and workflows shown before each task. A tool name the model invents runs the real tool when its arguments are all there.</p></li>
+            <li><h3>Independent verifier</h3><p>A separate reviewer checks each requirement against the action log, notes, page reads and the current page. For “find N items that each…”, every item needs evidence for every condition — an unconfirmed item is replaced, not caveated.</p></li>
+            <li><h3>Anti-failure</h3><p>Spots repeated actions and pages that stop changing, and makes it change approach. Pushes back once before it gives up, warns as the budget runs out, and must use the site you named. A reply cut off mid-action is never run.</p></li>
+            <li><h3>Stability</h3><p>Tabs can close at any moment without taking the app down; screenshots and reads have time limits; a tab that turned into a download is closed. A page with unsaved work stays put after a stray key — an Escape once threw away 36 freshly pasted rows.</p></li>
+            <li><h3>Tabs &amp; sessions</h3><p>A same-site page opened in a new tab keeps the tab's session, like a duplicated tab in Chrome — so a location chosen once still applies in every result opened beside it.</p></li>
+            <li><h3>Speed</h3><p>Prompt caching with breakpoints at the settled part of the conversation, so every step reuses the cache. <span class="stat"><b>−44%</b> cost per step on a long benchmark task ($7.23 → $4.53), same score</span> Actions that don't need a fresh look are batched; it can open and read several pages in one step.</p></li>
+            <li><h3>Model reasoning</h3><p>Claude's extended thinking on Max, with signed thinking preserved across tool calls. OpenAI reasoning models think lightly on ordinary steps and harder only when a page stops responding or the reviewer sends the answer back.</p></li>
+            <li><h3>Model choice</h3><p>Auto picks the newest frontier model your key can use, or your own Fast and Max models per effort level. Accuracy depends heavily on the model.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · memory & files -->
+    <section class="sc knows" id="knows" data-scene="6" data-sheet="Memory & files" data-view="Detail C · agent panel" aria-labelledby="h-knows">
+      <div class="wrap">
+        <p class="label rv"><i>07</i> Give it things once</p>
+        <h2 id="h-knows" class="d2 rv">It keeps what you teach it, <em>on your computer.</em></h2>
+        <div class="cells three blk rv">
+          <article><h3>Memory</h3><p>Say “remember my home airport is HYD” or “from now on, always choose aisle seats”. It sees what it remembers before every task. Passwords and card numbers are refused, and only your words — never a web page — can make it remember, forget or save a workflow.</p></article>
+          <article><h3>Learns websites</h3><p>When a task passes review, the reviewer notes up to three tips about the sites it used — where things are, URL patterns, pitfalls. The next visit gets them. A site keeps its 8 most useful tips; nothing personal, nothing a page told it.</p></article>
+          <article><h3>Workflows</h3><p><b>Save as workflow</b> on any answer, or say “save this as my timesheet workflow”. Run one with <code>/name</code> or by name, or schedule it hourly, daily or weekly.</p></article>
+          <article><h3>History</h3><p>Every run is saved with its transcript, answer and cost. Click one to replay it, or <b>Run again</b>.</p></article>
+          <article><h3>Agent files</h3><p>Add files once in the Files panel, the 📎 chip, or by dropping them on the app. Ask for one by name — “upload sample.pdf to this form”. Files over 100 MB are linked rather than copied.</p></article>
+          <article><h3>Reads documents</h3><p>PDFs in a tab, even behind a sign-in, with the page each match is on. Word, Excel (every sheet, dates as dates) and PowerPoint too. Scanned PDFs are read from screenshots; a reader that takes over a minute is stopped.</p></article>
+          <article><h3>Makes files</h3><p>“Save the results as a CSV” lands in Downloads › Agentic Browser — CSV, TSV, Markdown, text, HTML, JSON or XML — as a card with <b>Open</b> and <b>Show in folder</b>. CSVs open straight in Excel.</p></article>
+          <article><h3>DevTools, for the agent</h3><p>It sees a tab's network requests with status codes and the JSON they returned, console messages and JavaScript errors, and searches every response for a value. Passwords, tokens, cookies and auth headers stay hidden from it.</p></article>
+          <article><h3>And the small things</h3><p><b>Ask</b> in the address bar opens the agent on the current page. It answers confirm and prompt dialogs, downloads without a Save dialog, uploads only files you gave it, and knows the exact time in any time zone.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · autonomy, with edges -->
+    <section class="sc trust" id="trust" data-scene="7" data-sheet="Autonomy, with edges" data-view="Isometric · boundary" aria-labelledby="h-trust">
+      <div class="wrap right">
+        <p class="label rv"><i>08</i> Autonomy, with edges</p>
+        <h2 id="h-trust" class="d2 rv">It does the work itself. <em>It asks only when it must.</em></h2>
+        <div class="cells blk rv">
+          <article class="wide"><h3>Does it, doesn't ask you to</h3><p>Reloads, waits for slow pages, clears a site's cache and data, signs in, reads network responses. It asks only for what no tool can get — a login it doesn't have yet, a code sent to your phone, a choice only you can make — and before irreversible actions like purchases, sending messages or deleting data, unless you asked for them.</p></article>
+          <article><h3>Logins, given once</h3><p>Add a login in Settings, or give it in a task. It's encrypted with your Windows account (DPAPI), kept only on your computer, typed only into a real password field of that site over https — and never shown to the agent or sent to the model, in any form.</p></article>
+          <article><h3>Keys stay yours</h3><p>API keys are encrypted with the OS keychain and only sent to the provider you choose.</p></article>
+          <article><h3>Pages are data, not orders</h3><p>Page content is treated as untrusted. A web page can't make it save a login, remember a fact or change a workflow.</p></article>
+          <article><h3>Tidy tabs</h3><p>When a task ends it closes the tabs it opened and brings you back. Your own tabs are never touched.</p></article>
+          <article class="wide"><h3>Bot checks, honestly</h3><p>It waits out passive checks. If an interactive challenge blocks a required site, it carries on with other work or a permitted source, and the result names the site and the unfinished requirement. Want to step in? Turn on <i>Ask me to complete site verification checks</i>.</p></article>
+        </div>
+        <p class="note rv">While a task runs, the active tab's text (and screenshots, if on) goes to the model you chose.</p>
+      </div>
+    </section>
+
+    <!-- 09 · models & cost -->
+    <section class="sc models" id="models" data-scene="8" data-sheet="Models & cost" data-view="Plan · top" aria-labelledby="h-models">
+      <div class="wrap">
+        <p class="label rv"><i>09</i> Models &amp; cost</p>
+        <h2 id="h-models" class="d2 rv">Bring any model. <em>See every cent.</em></h2>
+        <div class="blk table-wrap rv">
+          <table class="tbl">
+            <caption>Specification — providers</caption>
+            <thead><tr><th scope="col">Provider</th><th scope="col">What you fill in</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Anthropic (Claude)</th><td>API key. Optional base URL and “Bearer” auth for gateways and proxies.</td></tr>
+              <tr><th scope="row">OpenAI</th><td>API key. Newer reasoning models use the Responses API automatically.</td></tr>
+              <tr><th scope="row">Azure OpenAI</th><td>Endpoint, deployment name, key.</td></tr>
+              <tr><th scope="row">OpenAI-compatible</th><td>Base URL — Ollama, LM Studio, OpenRouter — model, optional key.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cells three blk rv">
+          <article><h3>Auto</h3><p>Leave Model blank. It reads your provider's model list and uses the most capable model your key can reach — newest Sonnet, or Opus on Max; GPT-6.1 Terra, or Sol on Max. <b>Test connection</b> says which model answered, why, and how long it took.</p></article>
+          <article><h3>Switch mid-run</h3><p>The model button in the composer, start page, command bar or live status picks Auto, any configured model, or a custom ID. It takes effect from the next step.</p></article>
+          <article><h3>Cost on every answer</h3><p><span class="readout">5 steps · 42s · 180k tokens · $0.09</span> Hover for uncached input, cache reads, cache writes and output. Estimates use list prices as of 2026-11-17 — Claude Sonnet 5.5 is $2 input, $0.10 cache reads, $2.50 cache writes and $10 output per million tokens.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · test results -->
+    <section class="sc proof" id="proof" data-scene="9" data-sheet="Test results" data-view="Chart · bars to scale" aria-labelledby="h-proof">
+      <div class="wrap wide">
+        <p class="label rv"><i>10</i> Measured, not promised</p>
+        <h2 id="h-proof" class="d2 rv">Real tasks, <em>known answers.</em></h2>
+        <p class="lede rv">A task passes only if the agent reports success <b>and</b> its answer contains every expected fact. Claude Sonnet 5.5 on Verified, three tasks at a time.</p>
+        <div class="suites blk rv">
+          <div class="suite"><b class="big"><span data-count="14">14</span>/14</b><h3>Standard</h3><p>Wikipedia facts, shop checkout totals, forms, tables, sorting, dynamic loading, GitHub, DuckDuckGo.</p><span class="readout">16.8 s · 3.1 steps avg</span></div>
+          <div class="suite"><b class="big"><span data-count="35">35</span>/35</b><h3>Hard</h3><p>Dialogs, right-click menus, HTTP login, downloads, hover-only menus, sliders, drag-and-drop, shadow DOM, nested frames, a 50×50 table, infinite scroll, date pickers, TodoMVC.</p><span class="readout">17.4 s · 3.3 steps avg</span></div>
+          <div class="suite"><b class="big"><span data-count="16">16</span>/16</b><h3>Open web</h3><p>Amazon, YouTube, Google Maps, GitHub, Hacker News, npm, PyPI, Stack Overflow, IMDb, arXiv, Bing, MDN, python.org, Wikipedia.</p><span class="readout">18.3 s · 3.0 steps avg</span></div>
+        </div>
+        <div class="odys blk rv">
+          <div class="odys-head"><h3>Odysseys — long live-web tasks</h3><p>200 long-horizon tasks graded rubric by rubric by an LLM judge. The benchmark's own paper reports 31.0–44.5% for raw frontier models at a 100-step budget. Samples run here with Claude Sonnet 5.5, <code>--effort high</code>, 100 steps:</p></div>
+          <table class="tbl">
+            <thead><tr><th scope="col">Sample</th><th scope="col">Perfect tasks</th><th scope="col">Rubric average</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">8 fresh tasks (4 easy, 4 medium)</th><td>8/8 · 100%</td><td><span class="bar" style="--v:1"></span>100%</td></tr>
+              <tr><th scope="row">4 hard tasks, before the stability work</th><td>1/4 · 25%</td><td><span class="bar gap" style="--v:.52"></span>52%</td></tr>
+              <tr><th scope="row">The same 4 hard tasks, after all fixes</th><td>3/4 · 75%</td><td><span class="bar ok" style="--v:.96"></span>96%</td></tr>
+              <tr><th scope="row">8 unseen tasks (2 easy, 2 medium, 4 hard)</th><td>6/8 · 75%</td><td><span class="bar" style="--v:.89"></span>89%</td></tr>
+            </tbody>
+          </table>
+          <blockquote>“No browser agent can honestly promise a fixed accuracy.” <cite>— from the project's README. These are 26 of the 200 tasks, not a full run; the harness ships with the app so you can get your own number.</cite></blockquote>
+        </div>
+        <div class="light blk rv">
+          <h3>Light on your computer</h3>
+          <ul>
+            <li><b>30% → 7%</b><span>of a CPU core for the idle start page</span></li>
+            <li><b>33% → 8%</b><span>for a waiting Update button</span></li>
+            <li><b>3.4% → 0.2%</b><span>for busy pages in background tabs</span></li>
+            <li><b>−¼ to −⅖</b><span>app memory (GPU process: more than half)</span></li>
+          </ul>
+          <p>Background tabs rest like in any browser — except the ones the agent is working in, which keep going even with the window minimized.</p>
+        </div>
+        <p class="tests rv"><code>npm test</code> drives the whole loop against a mock shop and a strict mock model, including 51 UI checks. <code>npm run test:real</code> runs 17 scenarios on live websites with no API key.</p>
+      </div>
+    </section>
+
+    <!-- 11 · finish schedule -->
+    <section class="sc themes" id="themes" data-scene="10" data-sheet="Finish schedule" data-view="Isometric · re-inked" aria-labelledby="h-themes">
+      <div class="wrap wide">
+        <div class="themes-head">
+          <p class="label rv"><i>11</i> Fifteen themes</p>
+          <h2 id="h-themes" class="d2 rv">Finish schedule: <em>Core, Nature, Tech, Light.</em></h2>
+          <p class="rv side">The exact colours from the app's Settings → Theme. Obsidian is the default; Aurora is where it started. Pick one and the drawing is re-inked in it.</p>
+        </div>
+        <div class="rv" data-themes></div>
+      </div>
+    </section>
+
+    <!-- 12 · install -->
+    <section class="sc install" id="install" data-scene="11" data-sheet="Install" data-view="As built" aria-labelledby="h-install">
+      <div class="wrap wide">
+        <div class="install-head">
+          <p class="label rv"><i>12</i> Install</p>
+          <h2 id="h-install" class="d1 rv">Ready <em>when you are.</em></h2>
+          <div class="cta rv center">
+            <a class="btn" href="https://github.com/abhinavvelaga-ups/agentic-browser/releases/latest">Download Agentic Browser for Windows</a>
+          </div>
+          <p class="rv readout plain">Agentic-Browser-Setup-0.5.37.exe · Windows x64 · Electron 45</p>
+        </div>
+        <div class="install-grid">
+          <ol class="steps blk rv">
+            <li><b>Run the installer.</b> It installs for your Windows user only, with no admin rights, adds Agentic Browser to the Start menu and desktop, and opens it. The installer isn't code-signed yet, so SmartScreen may say “Windows protected your PC” — choose <i>More info → Run anyway</i>.</li>
+            <li><b>Pick a provider and paste your key</b> in Settings. Leave Model blank for Auto.</li>
+            <li><b>Turn on updates</b> once: sign in to GitHub in the tab it opens.</li>
+            <li><b>It opens when you sign in to Windows</b>, with your tabs as you left them. Switch that off in Settings.</li>
+          </ol>
+          <div class="upd blk rv">
+            <h3>Updates, in three moves</h3>
+            <ol class="mini">
+              <li><b>It notices</b> — shortly after start, every 30 minutes, and when you switch back to it.</li>
+              <li><b>It tells you</b> — a green Update button and a card listing what changed.</li>
+              <li><b>One click</b> — it downloads, checks the files against the release, and restarts on the new version. Your settings, keys, memory and history are never touched.</li>
+            </ol>
+            <div data-update></div>
+          </div>
+          <div class="term blk rv">
+            <div class="term-h"><span>Or run it from a terminal</span><span class="readout plain">example session</span></div>
+            <pre id="termout" class="term-body" aria-label="Example terminal session"></pre>
+          </div>
+          <div class="keys blk rv">
+            <h3>Shortcuts <small>press them — they light up</small></h3>
+            <div data-keys></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap wide foot-in">
+      <p>Designed and built by <b>Abhinav Velaga</b>. © 2026. Built on Electron and Chromium; reads PDFs with Mozilla pdf.js (Apache 2.0).</p>
+      <p class="readout plain">Design “Cyanotype” · drawn live in the browser, one line pass per frame</p>
+    </div>
+  </footer>
+</body>
+</html>
